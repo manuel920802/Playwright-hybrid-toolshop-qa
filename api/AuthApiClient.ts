@@ -1,3 +1,4 @@
+import { expect } from "@playwright/test";
 import { APIRequestContext, APIResponse } from "@playwright/test";
 import { RegisterUserPayload, LoginResponse } from "../test-data/user.types";
 
@@ -14,6 +15,16 @@ export class AuthApiClient {
     return await this.request.post(`${this.baseUrl}/users/register`, {
       data: payload,
     });
+  }
+
+  async getCurrentUser(token: string): Promise<Record<string, unknown>> {
+    const response = await this.request.get(`${this.baseUrl}/users/me`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    expect(response.ok()).toBeTruthy();
+    return await response.json();
   }
 
   async loginAndGetToken(email: string, password: string): Promise<string> {

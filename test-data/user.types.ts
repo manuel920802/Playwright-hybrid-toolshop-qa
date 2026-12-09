@@ -3,7 +3,7 @@ export interface RegisterUserPayload {
   last_name: string;
   address: {
     street: string;
-    house_number?: string;
+    house_number: string;
     city: string;
     state: string;
     country: string;

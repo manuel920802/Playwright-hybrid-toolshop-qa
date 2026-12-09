@@ -1,38 +1,62 @@
 import { test as base, expect } from "@playwright/test";
 import { AuthApiClient } from "../api/AuthApiClient";
+import { ProductApiClient } from "../api/ProductApiClient";
+import { AccountPage } from "../pages/AccountPage";
+import { CheckoutPage } from "../pages/CheckoutPage";
 import { RegisterUserPayload } from "../test-data/user.types";
+import { ProductItem } from "../test-data/product.types";
+import crypto from "crypto";
 
 export type AuthenticatedUser = {
   user: RegisterUserPayload;
   token: string;
 };
 
+export type SeededCart = {
+  cartId: string;
+  product: ProductItem;
+};
+
 type HybridFixtures = {
   authApi: AuthApiClient;
+  productApi: ProductApiClient;
   authenticatedUser: AuthenticatedUser;
+  accountPage: AccountPage;
+  checkoutPage: CheckoutPage;
+  seededCart: SeededCart;
 };
 
 export const test = base.extend<HybridFixtures>({
   authApi: async ({ request }, use) => {
     await use(new AuthApiClient(request));
   },
+  productApi: async ({ request }, use) => {
+    await use(new ProductApiClient(request));
+  },
+  accountPage: async ({ page }, use) => {
+    await use(new AccountPage(page));
+  },
+  checkoutPage: async ({ page }, use) => {
+    await use(new CheckoutPage(page));
+  },
 
   authenticatedUser: async ({ page, authApi }, use) => {
-    const timestamp = Date.now();
+    const uniqueId = crypto.randomUUID().slice(0, 8);
     const newUser: RegisterUserPayload = {
       first_name: "Manuel",
       last_name: "Tester",
       address: {
         street: "123 Automation Ave",
-        city: "Fresno",
-        state: "California",
-        country: "US",
-        postal_code: "93722",
+        house_number: "34",
+        city: "Bogota",
+        state: "DC",
+        country: "Colombia",
+        postal_code: "110111",
       },
       phone: "3001234567",
       dob: "1992-03-20",
-      password: `TestPass!${timestamp}`,
-      email: `manuel.qa.${timestamp}@example.com`,
+      password: `TestPass!${uniqueId}`,
+      email: `manuel.qa.${uniqueId}@example.com`,
     };
 
     // 1. Register user via REST API
@@ -52,6 +76,20 @@ export const test = base.extend<HybridFixtures>({
     }, token);
 
     await use({ user: newUser, token });
+  },
+
+  seededCart: async ({ page, productApi }, use) => {
+    // 1. Fetch an in-stock product and create a cart via REST API
+    const product = await productApi.getAvailableProduct();
+    const cartId = await productApi.createCart();
+    await productApi.addItemToCart(cartId, product.id, 1);
+
+    // 2. Inject cart_id into browser sessionStorage before page loads
+    await page.addInitScript((id) => {
+      window.sessionStorage.setItem("cart_id", id);
+    }, cartId);
+
+    await use({ cartId, product });
   },
 });
 
