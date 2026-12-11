@@ -3,6 +3,8 @@ import {
   ProductItem,
   ProductListResponse,
   CreateCartResponse,
+  CreateInvoicePayload,
+  InvoiceResponse,
 } from "../test-data/product.types";
 
 export class ProductApiClient {
@@ -49,5 +51,23 @@ export class ProductApiClient {
       },
     );
     expect([200, 201]).toContain(response.status());
+  }
+
+  async createInvoice(
+    token: string,
+    payload: CreateInvoicePayload,
+  ): Promise<InvoiceResponse> {
+    const response = await this.request.post(`${this.baseUrl}/invoices`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      data: payload,
+    });
+    if (![200, 201].includes(response.status())) {
+      throw new Error(
+        `Create invoice failed (${response.status()}): ${await response.text()}`,
+      );
+    }
+    return await response.json();
   }
 }

@@ -6,6 +6,7 @@ import { CheckoutPage } from "../pages/CheckoutPage";
 import { RegisterUserPayload } from "../test-data/user.types";
 import { ProductItem } from "../test-data/product.types";
 import crypto from "crypto";
+import { InvoicesPage } from "../pages/InvoicesPage";
 
 export type AuthenticatedUser = {
   user: RegisterUserPayload;
@@ -23,6 +24,7 @@ type HybridFixtures = {
   authenticatedUser: AuthenticatedUser;
   accountPage: AccountPage;
   checkoutPage: CheckoutPage;
+  invoicesPage: InvoicesPage;
   seededCart: SeededCart;
 };
 
@@ -39,6 +41,9 @@ export const test = base.extend<HybridFixtures>({
   checkoutPage: async ({ page }, use) => {
     await use(new CheckoutPage(page));
   },
+  invoicesPage: async ({ page }, use) => {
+    await use(new InvoicesPage(page));
+  },
 
   authenticatedUser: async ({ page, authApi }, use) => {
     const uniqueId = crypto.randomUUID().slice(0, 8);
@@ -46,12 +51,12 @@ export const test = base.extend<HybridFixtures>({
       first_name: "Manuel",
       last_name: "Tester",
       address: {
-        street: "123 Automation Ave",
-        house_number: "34",
-        city: "Bogota",
-        state: "DC",
-        country: "Colombia",
-        postal_code: "110111",
+        street: "Williamson Mall",
+        house_number: "123",
+        city: "Port Celiaport",
+        state: "Hawaii",
+        country: "CO",
+        postal_code: "12343",
       },
       phone: "3001234567",
       dob: "1992-03-20",
