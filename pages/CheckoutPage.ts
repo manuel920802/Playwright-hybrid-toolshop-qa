@@ -1,6 +1,5 @@
 import { Page, Locator, expect } from "@playwright/test";
 import { BasePage } from "./BasePage";
-import { RegisterUserPayload } from "../test-data/user.types";
 
 export class CheckoutPage extends BasePage {
   private readonly productTitle: Locator;
