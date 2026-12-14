@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 import { APIRequestContext, APIResponse } from "@playwright/test";
-import { RegisterUserPayload, LoginResponse } from "../test-data/user.types";
+import { RegisterUserPayload } from "../test-data/user.types";
+import { LoginResponseSchema } from "../test-data/api.schemas";
 
 export class AuthApiClient {
   private readonly baseUrl =
@@ -36,7 +37,8 @@ export class AuthApiClient {
         `Login failed (${response.status()}): ${await response.text()}`,
       );
     }
-    const body: LoginResponse = await response.json();
-    return body.access_token;
+    // Runtime contract validation: throws immediately if JSON shape violates schema
+    const validatedBody = LoginResponseSchema.parse(await response.json());
+    return validatedBody.access_token;
   }
 }

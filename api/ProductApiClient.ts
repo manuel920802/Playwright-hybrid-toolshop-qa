@@ -1,11 +1,12 @@
 import { APIRequestContext, expect } from "@playwright/test";
+import { CreateInvoicePayload } from "../test-data/product.types";
 import {
   ProductItem,
-  ProductListResponse,
-  CreateCartResponse,
-  CreateInvoicePayload,
+  ProductListResponseSchema,
+  CreateCartResponseSchema,
   InvoiceResponse,
-} from "../test-data/product.types";
+  InvoiceResponseSchema,
+} from "../test-data/api.schemas";
 
 export class ProductApiClient {
   private readonly baseUrl =
@@ -20,8 +21,11 @@ export class ProductApiClient {
     const response = await this.request.get(`${this.baseUrl}/products`);
     expect(response.ok()).toBeTruthy();
 
-    const body: ProductListResponse = await response.json();
-    const availableProduct = body.data.find(
+    // Runtime contract check on catalog items
+    const validatedBody = ProductListResponseSchema.parse(
+      await response.json(),
+    );
+    const availableProduct = validatedBody.data.find(
       (item) => item.in_stock && !item.is_rental,
     );
 
@@ -35,9 +39,9 @@ export class ProductApiClient {
     const response = await this.request.post(`${this.baseUrl}/carts`);
     expect([200, 201]).toContain(response.status());
 
-    const body: CreateCartResponse = await response.json();
-    expect(body.id).toBeTruthy();
-    return body.id;
+    // Runtime contract check on cart ID
+    const validatedBody = CreateCartResponseSchema.parse(await response.json());
+    return validatedBody.id;
   }
 
   async addItemToCart(cartId: string, productId: string, quantity: number = 1) {
@@ -68,6 +72,7 @@ export class ProductApiClient {
         `Create invoice failed (${response.status()}): ${await response.text()}`,
       );
     }
-    return await response.json();
+    // Runtime contract check on invoice number format ('INV-...') & numeric total
+    return InvoiceResponseSchema.parse(await response.json());
   }
 }
