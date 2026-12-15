@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
+    "test:api": "playwright test --grep \"@api\"",
     "lint": "eslint .",
     "report": "playwright show-report"
   },

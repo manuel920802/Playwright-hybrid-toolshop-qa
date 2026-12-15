@@ -41,4 +41,16 @@ export class AuthApiClient {
     const validatedBody = LoginResponseSchema.parse(await response.json());
     return validatedBody.access_token;
   }
+
+  async loginRaw(email: string, password: string): Promise<APIResponse> {
+    return await this.request.post(`${this.baseUrl}/users/login`, {
+      data: { email, password },
+    });
+  }
+
+  async getCurrentUserRaw(token?: string): Promise<APIResponse> {
+    return await this.request.get(`${this.baseUrl}/users/me`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+  }
 }

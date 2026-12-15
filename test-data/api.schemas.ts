@@ -30,6 +30,20 @@ export const InvoiceResponseSchema = z.object({
   total: z.number().nonnegative(),
 });
 
+export const UnauthorizedErrorSchema = z
+  .object({
+    message: z.string().min(1).optional(),
+    error: z.string().min(1).optional(),
+  })
+  .refine((data) => Boolean(data.message || data.error), {
+    message: 'Error response must include either a "message" or "error" string',
+  });
+
+export const ValidationErrorSchema = z.record(
+  z.string(),
+  z.array(z.string()).min(1),
+);
+
 // Automatically infer TypeScript types directly from the Zod schemas
 export type LoginResponse = z.infer<typeof LoginResponseSchema>;
 export type ProductItem = z.infer<typeof ProductItemSchema>;
