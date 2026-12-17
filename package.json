@@ -5,6 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
+    "test:smoke": "playwright test --grep \"@smoke\"",
+    "test:hybrid": "playwright test --grep \"@hybrid\"",
     "test:api": "playwright test --grep \"@api\"",
     "lint": "eslint .",
     "report": "playwright show-report"
